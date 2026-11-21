@@ -2,10 +2,9 @@
 (function () {
   "use strict";
 
-  /* Dados de contato. Preencha o número com DDI e DDD, só com dígitos (ex.: 55DDNNNNNNNNN).
-     Enquanto estiver vazio, o WhatsApp abre para a pessoa escolher o contato. */
+  /* Dados de contato. Número com DDI e DDD, só com dígitos: +55 (19) 93619-7147. */
   var CONFIG = {
-    whatsapp: "",
+    whatsapp: "5519936197147",
     defaultMessage: "Olá! Vim pelo site da Zanco e preciso de ajuda com um equipamento."
   };
 
@@ -183,95 +182,6 @@
     });
   }
 
-  /* Exemplo de ordem de serviço no hero. Dados puramente ilustrativos. */
-  function initOsDemo() {
-    var os = document.querySelector("[data-os]");
-    if (!os) return;
-
-    var examples = {
-      notebook: {
-        name: "Notebook", status: "Aguardando sua aprovação", step: 2,
-        checks: [["Bateria", 38, "Desgastada"], ["Armazenamento", 64, "Atenção"], ["Temperatura", 52, "Acima do ideal"], ["Memória", 100, "Sem falhas"]],
-        items: ["Troca de bateria", "Limpeza interna"],
-        next: "O reparo começa depois do seu ok."
-      },
-      computador: {
-        name: "Computador", status: "Em reparo", step: 3,
-        checks: [["Fonte", 100, "Sem falhas"], ["Armazenamento", 22, "Com defeito"], ["Temperatura", 88, "Normal"], ["Memória", 100, "Sem falhas"]],
-        items: ["Troca do SSD", "Cópia dos arquivos"],
-        next: "Orçamento aprovado. Avisamos ao terminar."
-      },
-      celular: {
-        name: "Celular", status: "Pronto para retirada", step: 4,
-        checks: [["Tela", 100, "Substituída"], ["Bateria", 96, "Sem falhas"], ["Conector", 100, "Sem falhas"], ["Câmeras", 100, "Sem falhas"]],
-        items: ["Troca de tela", "Teste completo"],
-        next: "Serviço concluído e testado."
-      }
-    };
-
-    var steps = os.querySelectorAll("[data-os-steps] li");
-    var nameEl = os.querySelector("[data-os-name]");
-    var statusEl = os.querySelector("[data-os-status]");
-    var checksEl = os.querySelector("[data-os-checks]");
-    var itemsEl = os.querySelector("[data-os-items]");
-    var nextEl = os.querySelector("[data-os-next]");
-    var pills = os.querySelectorAll("[data-device]");
-
-    function paintSteps(current) {
-      steps.forEach(function (li, i) {
-        li.classList.toggle("is-done", i < current);
-        li.classList.toggle("is-now", i === current);
-        if (i === current) li.setAttribute("aria-current", "step");
-        else li.removeAttribute("aria-current");
-      });
-    }
-
-    function render(key) {
-      var data = examples[key];
-      nameEl.textContent = data.name;
-      statusEl.textContent = data.status;
-      nextEl.textContent = data.next;
-      paintSteps(data.step);
-
-      checksEl.querySelectorAll("li").forEach(function (li, i) {
-        var check = data.checks[i];
-        li.querySelector("span").textContent = check[0];
-        li.querySelector("i").style.setProperty("--v", check[1]);
-        li.querySelector("em").textContent = check[2];
-      });
-      itemsEl.querySelectorAll("li").forEach(function (li, i) {
-        li.querySelector("span").textContent = data.items[i];
-      });
-    }
-
-    pills.forEach(function (pill) {
-      pill.addEventListener("click", function () {
-        os.classList.add("is-live");
-        pills.forEach(function (p) {
-          var on = p === pill;
-          p.classList.toggle("is-on", on);
-          p.setAttribute("aria-pressed", String(on));
-        });
-        render(pill.dataset.device);
-      });
-    });
-
-    paintSteps(examples.notebook.step);
-  }
-
-  /* Faixa em movimento: controle de pausa */
-  function initMarquee() {
-    var track = document.querySelector("[data-marquee]");
-    var toggle = document.querySelector("[data-marquee-toggle]");
-    if (!track || !toggle) return;
-    toggle.addEventListener("click", function () {
-      var paused = track.classList.toggle("is-paused");
-      toggle.setAttribute("aria-pressed", String(paused));
-      toggle.querySelector("span").textContent = paused ? "Retomar animação" : "Pausar animação";
-      toggle.querySelector("use").setAttribute("href", paused ? "#i-play" : "#i-pause");
-    });
-  }
-
   /* Triagem: orientação inicial por equipamento e problema */
   function initTriage() {
     var tool = document.querySelector("[data-triage]");
@@ -283,30 +193,45 @@
         label: "notebook",
         problems: [
           { label: "Não liga", causes: ["Fonte ou carregador", "Bateria", "Placa-mãe"], tip: "Teste outra tomada e, se tiver, outro carregador compatível. Se nada mudar, ele precisa de diagnóstico." },
+          { label: "Não carrega", part: "conector", causes: ["Conector de carga", "Carregador", "Bateria"], tip: "Teste outro carregador compatível e veja se a luz de carga acende. Não force o conector." },
           { label: "Está lento", causes: ["Armazenamento cheio ou gasto", "Pouca memória", "Vírus ou excesso de programas"], tip: "Faça uma cópia dos arquivos importantes enquanto ele ainda funciona bem." },
-          { label: "Esquenta ou desliga sozinho", causes: ["Poeira na ventilação", "Pasta térmica ressecada", "Ventoinha com defeito"], tip: "Evite usar sobre cama ou almofada e faça pausas até a avaliação." },
-          { label: "Tela quebrada ou com defeito", causes: ["Tela danificada", "Cabo da tela", "Placa de vídeo"], tip: "Conecte um monitor externo. Se a imagem aparecer, aproveite para copiar seus arquivos." },
+          { label: "Esquenta ou desliga sozinho", part: "ventilacao", causes: ["Poeira na ventilação", "Pasta térmica ressecada", "Ventoinha com defeito"], tip: "Evite usar sobre cama ou almofada e faça pausas até a avaliação." },
+          { label: "Tela quebrada ou com defeito", part: "tela", causes: ["Tela danificada", "Cabo da tela", "Placa de vídeo"], tip: "Conecte um monitor externo. Se a imagem aparecer, aproveite para copiar seus arquivos." },
+          { label: "Teclado ou touchpad falhando", part: "teclado", causes: ["Teclas desgastadas", "Resíduos ou líquido", "Cabo do teclado"], tip: "Conecte um teclado USB para testar. Se ele funcionar, o defeito está no teclado do notebook." },
           { label: "Caiu líquido", causes: ["Oxidação", "Curto na placa", "Teclado danificado"], tip: water }
         ]
       },
       computador: {
         label: "computador",
         problems: [
-          { label: "Não liga", causes: ["Fonte de alimentação", "Placa-mãe", "Cabos ou botão"], tip: "Confira o cabo de força e a tomada. Se continuar sem sinal de vida, ele precisa de diagnóstico." },
-          { label: "Liga, mas fica sem imagem", causes: ["Cabo ou monitor", "Memória", "Placa de vídeo"], tip: "Teste outro cabo de vídeo ou outro monitor para descartar a causa mais simples." },
+          { label: "Não liga", part: "energia", causes: ["Fonte de alimentação", "Placa-mãe", "Cabos ou botão"], tip: "Confira o cabo de força e a tomada. Se continuar sem sinal de vida, ele precisa de diagnóstico." },
+          { label: "Liga, mas fica sem imagem", part: "monitor", causes: ["Cabo ou monitor", "Memória", "Placa de vídeo"], tip: "Teste outro cabo de vídeo ou outro monitor para descartar a causa mais simples." },
           { label: "Está lento", causes: ["Armazenamento antigo", "Pouca memória", "Vírus ou excesso de programas"], tip: "Faça uma cópia dos arquivos importantes enquanto ele ainda funciona bem." },
+          { label: "Esquenta ou faz barulho", part: "ventoinha", causes: ["Poeira nas ventoinhas", "Ventoinha com defeito", "Pasta térmica ressecada"], tip: "Desligue e deixe esfriar. Evite usar o computador com as saídas de ar encostadas na parede." },
           { label: "Reinicia ou mostra tela de erro", causes: ["Memória", "Armazenamento", "Superaquecimento ou sistema"], tip: "Anote a mensagem de erro, se aparecer. Isso ajuda a encurtar o diagnóstico." },
+          { label: "Teclado ou mouse falhando", part: "perifericos", causes: ["Cabo ou receptor sem fio", "Pilhas ou bateria", "Porta USB"], tip: "Teste em outra porta USB e, se forem sem fio, troque as pilhas antes de trazer." },
           { label: "Vírus ou janelas estranhas", causes: ["Programa malicioso", "Extensões do navegador", "Sistema comprometido"], tip: "Evite acessar banco e digitar senhas nesse computador até a avaliação." }
         ]
       },
       celular: {
         label: "celular",
         problems: [
-          { label: "Tela quebrada", causes: ["Vidro", "Display", "Sensor de toque"], tip: "Se a tela ainda responde, faça uma cópia dos seus dados antes de trazer." },
-          { label: "Não carrega", causes: ["Conector sujo ou danificado", "Cabo ou carregador", "Bateria"], tip: "Teste outro cabo e outro carregador. Não force o conector nem use objetos para limpar." },
-          { label: "Bateria dura pouco", causes: ["Desgaste natural", "Aplicativos em segundo plano", "Atualização do sistema"], tip: "Veja nas configurações quais aplicativos mais consomem bateria e conte para a equipe." },
+          { label: "Tela quebrada", part: "tela", causes: ["Vidro", "Display", "Sensor de toque"], tip: "Se a tela ainda responde, faça uma cópia dos seus dados antes de trazer." },
+          { label: "Não carrega", part: "conector", causes: ["Conector sujo ou danificado", "Cabo ou carregador", "Bateria"], tip: "Teste outro cabo e outro carregador. Não force o conector nem use objetos para limpar." },
+          { label: "Bateria dura pouco", part: "bateria", causes: ["Desgaste natural", "Aplicativos em segundo plano", "Atualização do sistema"], tip: "Veja nas configurações quais aplicativos mais consomem bateria e conte para a equipe." },
+          { label: "Câmera com defeito", part: "camera", causes: ["Lente riscada ou quebrada", "Módulo da câmera", "Sistema ou aplicativo"], tip: "Teste a câmera em outro aplicativo e limpe a lente com um pano macio." },
           { label: "Está travando ou sem espaço", causes: ["Armazenamento cheio", "Sistema desatualizado", "Aplicativos com problema"], tip: "Faça uma cópia dos dados e veja quanto espaço livre ainda resta." },
           { label: "Caiu na água", causes: ["Oxidação", "Curto na placa", "Bateria danificada"], tip: water }
+        ]
+      },
+      videogame: {
+        label: "video game",
+        problems: [
+          { label: "Não liga", causes: ["Fonte de alimentação", "Cabo de força", "Placa"], tip: "Confira o cabo de força e a tomada. Se nada acontecer, ele precisa de diagnóstico." },
+          { label: "Liga, mas fica sem imagem", part: "hdmi", causes: ["Porta HDMI danificada", "Cabo HDMI", "Chip de vídeo"], tip: "Teste outro cabo HDMI e outra entrada da TV antes de trazer." },
+          { label: "Não lê disco", part: "leitor", causes: ["Lente do leitor suja ou gasta", "Motor do leitor", "Disco riscado"], tip: "Teste outro disco. Se nenhum funcionar, não insista, para não forçar o leitor." },
+          { label: "Esquenta ou desliga sozinho", part: "ventilacao", causes: ["Poeira nas saídas de ar", "Pasta térmica ressecada", "Ventoinha com defeito"], tip: "Deixe o console em local arejado, longe de paredes e de estantes fechadas." },
+          { label: "Controle com defeito", part: "controle", causes: ["Analógico andando sozinho", "Botões gastos", "Bateria ou cabo do controle"], tip: "Teste o controle com cabo ou em outro console e anote quais botões falham." }
         ]
       }
     };
@@ -344,18 +269,49 @@
       result.classList.remove("is-swap");
       void result.offsetWidth;
       result.classList.add("is-swap");
+      notify();
     }
 
-    tabButtons.forEach(function (button, i) {
+    function setDevice(key) {
+      var index = Array.prototype.findIndex.call(tabButtons, function (b) { return b.dataset.tab === key; });
+      if (index < 0) return;
+      current = key;
+      tabs.style.setProperty("--tab", index);
+      tabButtons.forEach(function (b, i) {
+        var on = i === index;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      fillSelect();
+    }
+
+    /* Ponte com o diagnóstico 3D (assets/js/diagnostico3d.js). Sem ele, a triagem funciona igual. */
+    var listeners = [];
+    function state() {
+      var problem = devices[current].problems[Number(select.value) || 0];
+      return { device: current, part: problem.part || null };
+    }
+    function notify() {
+      var s = state();
+      listeners.forEach(function (fn) { fn(s); });
+    }
+    window.zancoTriage = {
+      choose: function (deviceKey, part) {
+        if (deviceKey !== current) setDevice(deviceKey);
+        var index = devices[current].problems.findIndex(function (p) { return p.part === part; });
+        if (index < 0) return;
+        select.value = String(index);
+        renderResult();
+      },
+      subscribe: function (fn) {
+        listeners.push(fn);
+        fn(state());
+      }
+    };
+
+    tabButtons.forEach(function (button) {
       button.addEventListener("click", function () {
-        current = button.dataset.tab;
-        tabs.style.setProperty("--tab", i);
-        tabButtons.forEach(function (b) {
-          var on = b === button;
-          b.classList.toggle("is-on", on);
-          b.setAttribute("aria-pressed", String(on));
-        });
-        fillSelect();
+        setDevice(button.dataset.tab);
         renderResult();
       });
     });
@@ -367,8 +323,6 @@
   }
 
   initNav();
-  initOsDemo();
-  initMarquee();
   initTriage();
   if (hasMotion) {
     initReveal();
