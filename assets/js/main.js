@@ -52,7 +52,7 @@
 
   /* Parallax leve, calculado só para o que está visível */
   function initParallax() {
-    var els = Array.prototype.slice.call(document.querySelectorAll("[data-parallax-x], [data-parallax-dock]"));
+    var els = Array.prototype.slice.call(document.querySelectorAll("[data-parallax-x]"));
     if (!els.length) return;
     var mobile = matchMedia("(max-width: 767px)");
     var visible = new Set();
@@ -82,12 +82,6 @@
       queued = false;
       var factor = mobile.matches ? 0.5 : 1;
       visible.forEach(function (el) {
-        if (el.dataset.parallaxDock) {
-          var parent = (el.parentElement || el).getBoundingClientRect();
-          var rest = Math.max(0, parent.bottom - innerHeight);
-          el.style.translate = "0 " + (rest * Number(el.dataset.parallaxDock) * factor).toFixed(1) + "px";
-          return;
-        }
         var box = el.parentElement.getBoundingClientRect();
         var distance = Math.max(0, box.top + 200 - innerHeight * 0.6);
         el.style.translate = (distance * Number(el.dataset.parallaxX) * factor).toFixed(1) + "px 0";
@@ -296,8 +290,79 @@
     render(false);
   }
 
+  /* Tabela de horários: destaca o dia de hoje e diz se a loja está aberta agora.
+     Usa o horário de Brasília, para o resultado não mudar com o fuso de quem visita. */
+  function initHours() {
+    var box = document.querySelector("[data-hours]");
+    if (!box) return;
+    var status = box.querySelector("[data-hours-status]");
+    var rows = box.querySelectorAll("tr[data-day]");
+    var DAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+    function nowInBrasilia() {
+      var parts = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      }).formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+      return { day: DAYS[parts.weekday], minutes: Number(parts.hour) * 60 + Number(parts.minute) };
+    }
+
+    function toMinutes(hhmm) {
+      var t = hhmm.split(":");
+      return Number(t[0]) * 60 + Number(t[1]);
+    }
+
+    function update() {
+      var now;
+      try { now = nowInBrasilia(); } catch (e) { return; }
+      var isOpen = false;
+      rows.forEach(function (row) {
+        var today = Number(row.dataset.day) === now.day;
+        row.classList.toggle("is-today", today);
+        if (today) row.setAttribute("aria-current", "date");
+        else row.removeAttribute("aria-current");
+        if (today && row.dataset.open && row.dataset.close) {
+          isOpen = now.minutes >= toMinutes(row.dataset.open) && now.minutes < toMinutes(row.dataset.close);
+        }
+      });
+      status.textContent = isOpen ? "Aberto agora" : "Fechado agora";
+      status.classList.toggle("is-open", isOpen);
+      status.hidden = false;
+    }
+
+    update();
+    setInterval(update, 60000);
+  }
+
+  /* Tema claro/escuro. O claro é sempre o padrão; a escolha do visitante fica salva no navegador.
+     O <head> já aplica o tema salvo antes da primeira pintura; aqui só tratamos o clique. */
+  function initTheme() {
+    var button = document.querySelector("[data-theme-toggle]");
+    if (!button) return;
+    var meta = document.querySelector('meta[name="theme-color"]');
+
+    function apply(dark) {
+      if (dark) root.dataset.theme = "dark";
+      else delete root.dataset.theme;
+      var label = dark ? "Voltar ao tema claro" : "Ativar tema escuro";
+      button.setAttribute("aria-pressed", String(dark));
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      if (meta) meta.content = dark ? "#0E1110" : "#F5F5F5";
+    }
+
+    apply(root.dataset.theme === "dark");
+    button.addEventListener("click", function () {
+      var dark = root.dataset.theme !== "dark";
+      apply(dark);
+      try { localStorage.setItem("zanco-theme", dark ? "dark" : "light"); } catch (e) {}
+    });
+  }
+
+  initTheme();
   initNav();
   initTriage();
+  initHours();
   if (hasMotion) {
     initReveal();
     initParallax();
