@@ -5,32 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zanco • Assistência Técnica &amp; Soluções em Tecnologia</title>
   <meta name="description" content="Assistência técnica para notebooks, computadores e celulares, com diagnóstico explicado e orçamento aprovado antes do reparo.">
-  <meta name="theme-color" content="#F5F5F5">
+  <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=2">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png?v=2">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=15">
+  <link rel="stylesheet" href="assets/css/styles.css?v=37">
   <script>
-    // Tema: claro por padrão. Só fica escuro se o visitante escolheu isso antes (salvo no navegador).
-    // Aplicado aqui, antes da primeira pintura, para a página não piscar clara.
-    try {
-      if (localStorage.getItem("zanco-theme") === "dark") {
-        document.documentElement.dataset.theme = "dark";
-        document.querySelector('meta[name="theme-color"]').content = "#0E1110";
-      }
-    } catch (e) {}
-
     // Liga as animações antes da primeira pintura. Sem o script principal em 3 s, mostra tudo parado.
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       var root = document.documentElement;
       root.classList.add("motion");
+      // Sequência 3D do logo ao iPhone (assets/js/logo3d.js): só em telas largas. O script desliga se não houver WebGL.
+      // Também em telas largas: os prints do feedback entram em sequência com a rolagem (assets/js/main.js).
+      if (matchMedia("(min-width: 900px)").matches) root.classList.add("has-scrolly", "has-feedseq");
       setTimeout(function () {
-        if (root.dataset.motionReady === undefined) root.classList.remove("motion");
+        if (root.dataset.motionReady === undefined) root.classList.remove("motion", "has-feedseq");
       }, 3000);
     }
+  </script>
+  <!-- Endereços do Three.js para assets/js/logo3d.js (a biblioteca e o carregador de modelos usam "three"). -->
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
   </script>
 </head>
 <body>
@@ -45,10 +46,8 @@
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.500V10.500a6 6 0 1 1 12 0v6l1.500 2h-15zM10 21h4"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.500 4.500 5.500v6c0 4.700 3 8.300 7.500 10 4.500-1.700 7.500-5.300 7.500-10v-6z"/><path d="m8.800 12 2.300 2.300 4.200-4.500"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m3.500 17.500 5-5 3.500 3.500 3-3 6 5.500"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 17.5V6.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1M14 8.5h3.6a1 1 0 0 1 .8.4l2.9 3.8a1 1 0 0 1 .2.6v3.2a1 1 0 0 1-1 1h-1M9 17.5h6"/><circle cx="7" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l3.500 2"/></symbol>
-    <!-- Botão de tema: lua (ativar escuro) e sol (voltar ao claro) -->
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
     <!-- Menu Serviços: equipamentos e tipos de serviço -->
     <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20"/></symbol>
     <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></symbol>
@@ -116,16 +115,11 @@
             </div>
           </div>
         </li>
-        <li><a href="#como-funciona">Como funciona</a></li>
         <li><a href="#duvidas">Dúvidas</a></li>
         <li><a href="#contato">Contato</a></li>
       </ul>
 
       <div class="nav__right">
-        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Ativar tema escuro" title="Ativar tema escuro">
-          <svg class="i i--20 theme-toggle__moon" aria-hidden="true"><use href="#i-moon"/></svg>
-          <svg class="i i--20 theme-toggle__sun" aria-hidden="true"><use href="#i-sun"/></svg>
-        </button>
         <a class="nav__wa" href="#contato" data-whatsapp aria-label="Falar no WhatsApp">
           <svg aria-hidden="true"><use href="#i-whatsapp"/></svg>
         </a>
@@ -157,7 +151,6 @@
                 </ul>
               </details>
             </li>
-            <li><a href="#como-funciona">Como funciona</a></li>
             <li><a href="#duvidas">Dúvidas</a></li>
             <li><a href="#contato">Contato</a></li>
           </ul>
@@ -168,53 +161,69 @@
   <div class="nav-backdrop" aria-hidden="true"></div>
 
   <main id="conteudo">
-    <!-- 2. Hero com a frase interativa (triagem) -->
+    <!-- 2. Hero: título e logo 3D -->
     <section class="hero" id="topo" aria-labelledby="hero-title">
       <div class="container hero__inner">
-        <div class="hero__copy">
-          <p class="eyebrow rise">Zanco • Assistência Técnica &amp; Soluções em Tecnologia</p>
-          <h1 class="hero__title rise" id="hero-title" style="--d:60ms">Seu equipamento de volta, <span class="accent">sem surpresa no orçamento.</span></h1>
-          <p class="hero__sub rise" style="--d:120ms">A Zanco encontra o defeito, explica o que precisa ser feito e só começa o reparo depois da sua aprovação.</p>
+        <div class="hero__top">
+          <div class="hero__copy">
+            <p class="eyebrow rise">Zanco • Assistência Técnica &amp; Soluções em Tecnologia</p>
+            <h1 class="hero__title rise" id="hero-title" style="--d:60ms">Seu equipamento de volta, <span class="accent">sem surpresa no orçamento.</span></h1>
+            <p class="hero__sub rise" style="--d:120ms">A Zanco encontra o defeito, explica o que precisa ser feito e só começa o reparo depois da sua aprovação.</p>
+          </div>
+          <!-- Logo 3D (assets/js/logo3d.js). A imagem é o que aparece até o 3D carregar, ou se ele não puder rodar. -->
+          <div class="hero__logo rise" data-logo3d aria-hidden="true" style="--d:180ms">
+            <img class="hero__logo-img" src="assets/img/logo-zanco-512.webp" width="512" height="512" alt="">
+          </div>
         </div>
+      </div>
+    </section>
 
-        <!-- O cliente completa a frase; as causas, a dica e a mensagem do WhatsApp acompanham a escolha. -->
-        <div class="say rise" id="triagem" data-triage aria-labelledby="triage-title" role="group" style="--d:220ms">
-          <h2 class="say__label" id="triage-title">Conte o que aconteceu</h2>
-          <p class="say__sentence">
-            Meu
-            <span class="pick">
-              <span class="pick__text" aria-hidden="true" data-device-text>notebook</span><svg class="pick__icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-              <select data-device aria-label="Equipamento">
-                <option value="notebook">notebook</option>
-                <option value="computador">computador</option>
-                <option value="celular">celular</option>
-                <option value="videogame">video game</option>
-              </select>
-            </span>
-            <span class="pick">
-              <span class="pick__text" aria-hidden="true" data-problem-text>não liga</span><svg class="pick__icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-              <select data-problem aria-label="Problema">
-                <option value="0">não liga</option>
-              </select>
-            </span><span class="say__dot">.</span>
-          </p>
-
-          <div class="say__result" aria-live="polite" data-result>
-            <div class="say__block">
-              <p class="say__kicker">Pode estar relacionado a</p>
-              <ul class="say__causes" data-causes></ul>
+    <!-- 3. Sequência 3D: ao rolar, o logo se aproxima, vira o iPhone e ele se afasta girando até este lugar.
+         O aparelho fica no canvas fixo de assets/js/logo3d.js; aqui há o espaço de rolagem, a posição final
+         e o conteúdo da tela, que vai se formando com a rolagem (mesmo texto da seção "Argumento central",
+         que em telas largas fica escondida para não repetir). Ao mudar um texto, atualize o outro. -->
+    <section class="scrolly" aria-labelledby="phone-title">
+      <div class="scrolly__stage">
+        <div class="scrolly__phone" data-phone-slot>
+          <div class="phone-ui" data-phone-ui>
+            <h2 class="phone-ui__title" id="phone-title">
+              <span class="phone-ui__step accent">Primeiro a explicação.</span>
+              <span class="phone-ui__step">Depois o reparo.</span>
+            </h2>
+            <p class="phone-ui__lead phone-ui__step">Quatro compromissos que valem em todo atendimento, do primeiro contato à entrega.</p>
+            <ul class="phone-ui__list">
+              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="phone-ui__text">Defeito encontrado e explicado</span></li>
+              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="phone-ui__text">Orçamento aprovado por você</span></li>
+              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="phone-ui__text">Aviso a cada etapa do serviço</span></li>
+              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="phone-ui__text">A garantia do reparo segue a garantia que o fornecedor oferece para as peças utilizadas</span></li>
+            </ul>
+          </div>
+          <!-- Depois dos compromissos, a tela vira uma conversa: as mensagens dos clientes chegam uma a uma
+               (as mesmas dos prints da seção seguinte, que têm o texto completo no alt) e, no fim, saem voando até ela. -->
+          <div class="phone-chat" data-phone-chat aria-hidden="true">
+            <!-- Visual de app de mensagens: cabeçalho com voltar e contato, fundo com desenhos,
+                 balões com "rabinho", horário e confirmação de leitura, e a barra de digitar. -->
+            <div class="phone-chat__head">
+              <svg class="phone-chat__back" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>
+              <span class="phone-chat__count">2</span>
+              <span class="phone-chat__avatar"><img src="assets/img/logo-zanco-512.webp" width="512" height="512" alt="" loading="lazy" decoding="async"></span>
+              <span><span class="phone-chat__name">Clientes da Zanco</span><span class="phone-chat__status">online</span></span>
             </div>
-            <div class="say__block">
-              <p class="say__kicker">O que fazer agora</p>
-              <p class="say__tip" data-tip></p>
+            <div class="phone-chat__body">
+              <p class="phone-chat__day">Hoje</p>
+              <p class="bubble bubble--out">Fico feliz e mais tranquilo kkkk<span class="bubble__meta">14:12<svg class="bubble__ticks" viewBox="0 0 18 11" aria-hidden="true"><path d="M1 6l3.5 3.5L11 2M7 9.5 8 10.5 15.5 2"/></svg></span><span class="bubble__tail"></span></p>
+              <p class="bubble">Cara meu pc ta ate feliz<span class="bubble__meta">14:13</span><span class="bubble__tail"></span></p>
+              <p class="bubble">Dá pra ver que ele tá mais liso<span class="bubble__meta">14:13</span><span class="bubble__tail"></span></p>
+              <p class="bubble">Ficou muito bom, vcs merecem<span class="bubble__meta">14:13</span><span class="bubble__tail"></span></p>
+              <p class="bubble">Eu realmente fiquei impressionado<span class="bubble__meta">14:15</span><span class="bubble__tail"></span></p>
+            </div>
+            <div class="phone-chat__bar">
+              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span class="phone-chat__field">Mensagem</span>
+              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
             </div>
           </div>
-
-          <div class="say__actions">
-            <a class="btn btn--primary" href="#contato" data-whatsapp data-triage-cta><svg class="say__wa" aria-hidden="true"><use href="#i-whatsapp"/></svg>Enviar para a Zanco</a>
-            <p class="say__note">Orientação inicial. A causa só é confirmada no diagnóstico.</p>
-          </div>
-          <noscript><p class="say__note">Para usar a triagem, ative o JavaScript ou fale com a gente pela seção de contato.</p></noscript>
         </div>
       </div>
     </section>
@@ -251,78 +260,69 @@
           <li data-reveal>
             <article class="card">
               <span class="card__icon"><svg class="i i--32" aria-hidden="true"><use href="#i-shield"/></svg></span>
-              <h3>Garantia de 3 meses no reparo</h3>
+              <h3>A garantia do reparo segue a garantia que o fornecedor oferece para as peças utilizadas</h3>
             </article>
           </li>
         </ul>
       </div>
     </section>
 
-    <!-- 6. Como funciona -->
-    <section class="process" id="como-funciona" aria-labelledby="process-title">
-      <div class="container process__inner">
-        <div class="process__copy" data-reveal>
-          <h2 class="h2" id="process-title">Cinco etapas, <span class="accent">nenhuma no escuro.</span></h2>
-          <p class="lead">Do recebimento à entrega, este é o caminho do seu equipamento na Zanco.</p>
+    <!-- 5. Feedback de clientes: prints de mensagens reais recebidas no WhatsApp.
+         Para incluir outro, salve a imagem em assets/img/ e copie um <figure class="feedback__print">,
+         escrevendo no alt o texto da mensagem.
+         Em telas largas, a seção gruda na tela e os prints chegam um a um, com o "digitando" antes
+         de cada um, e depois se abrem em leque (assets/js/main.js, initFeedback). -->
+    <section class="feedback" id="feedback" aria-labelledby="feedback-title" data-feedback>
+      <div class="feedback__stage">
+        <div class="container feedback__inner">
+          <div class="feedback__copy" data-reveal>
+            <p class="eyebrow">Feedback de clientes</p>
+            <h2 class="h2" id="feedback-title" data-words>O que os clientes dizem <span class="accent">depois da entrega.</span></h2>
+            <p class="lead">Mensagens que recebemos no WhatsApp, do jeito que chegaram. Quer saber como seria com o seu equipamento? É só chamar.</p>
+            <a class="btn btn--primary" href="#contato" data-whatsapp><svg class="i i--20" aria-hidden="true"><use href="#i-chat"/></svg>Falar com a equipe</a>
+          </div>
+          <div class="feedback__prints">
+            <span class="feedback__typing" aria-hidden="true"><span></span><span></span><span></span></span>
+            <figure class="feedback__print" data-reveal="right">
+              <img src="assets/img/feedback-1.jpg" width="1100" height="608" loading="lazy" decoding="async"
+                   alt="Mensagem de cliente no WhatsApp, respondendo a “Fico feliz e mais tranquilo kkkk”: “Cara meu pc ta ate feliz. Dá pra ver que ele tá mais liso.”">
+            </figure>
+            <figure class="feedback__print" data-reveal="right" data-reveal-delay="120">
+              <img src="assets/img/feedback-2.jpg" width="1100" height="531" loading="lazy" decoding="async"
+                   alt="Mensagem de cliente no WhatsApp: “Ficou muito bom, vcs merecem. Eu realmente fiquei impressionado.”">
+            </figure>
+          </div>
         </div>
-        <ol class="timeline" data-reveal-stagger="80">
-          <li data-reveal><h3>Recebemos o equipamento</h3><p>Registramos o estado dele e o problema que você relatou.</p></li>
-          <li data-reveal><h3>Fazemos o diagnóstico</h3><p>Testamos na bancada até encontrar a causa.</p></li>
-          <li data-reveal><h3>Você aprova o orçamento</h3><p>Explicamos as opções, com valor e prazo, para você decidir.</p></li>
-          <li data-reveal><h3>Executamos o reparo</h3><p>Fazemos só o que foi aprovado e testamos de novo no final.</p></li>
-          <li data-reveal><h3>Devolvemos pronto para uso</h3><p>Você recebe o equipamento com as orientações e a garantia.</p></li>
-        </ol>
       </div>
     </section>
 
-    <!-- 8. Depoimentos -->
-    <section class="voices" id="depoimentos" aria-labelledby="voices-title">
+    <!-- 8. Clientes: carrossel de logos (a velocidade acompanha a rolagem) -->
+    <section class="voices" id="clientes" aria-labelledby="voices-title">
       <div class="container">
-        <h2 class="h2 voices__title" id="voices-title" data-reveal>Quem já passou <span class="accent">pela nossa bancada.</span></h2>
+        <h2 class="h2 voices__title" id="voices-title" data-reveal data-words>Clientes que confiam <span class="accent">na Zanco.</span></h2>
       </div>
-      <ul class="voices__row" tabindex="0" aria-label="Depoimentos de clientes, área com rolagem">
-        <li class="person" data-reveal>
-          <div class="ph ph--person"><svg class="i i--32" aria-hidden="true"><use href="#i-image"/></svg><span>Foto ou vídeo do cliente</span></div>
-          <p class="person__name"><mark class="tbd">[Nome do cliente]</mark></p>
-          <p class="person__role">Serviço realizado</p>
-        </li>
-        <li class="person" data-reveal>
-          <div class="ph ph--person"><svg class="i i--32" aria-hidden="true"><use href="#i-image"/></svg><span>Foto ou vídeo do cliente</span></div>
-          <p class="person__name"><mark class="tbd">[Nome do cliente]</mark></p>
-          <p class="person__role">Serviço realizado</p>
-        </li>
-        <li class="person" data-reveal>
-          <div class="ph ph--person"><svg class="i i--32" aria-hidden="true"><use href="#i-image"/></svg><span>Foto ou vídeo do cliente</span></div>
-          <p class="person__name"><mark class="tbd">[Nome do cliente]</mark></p>
-          <p class="person__role">Serviço realizado</p>
-        </li>
-        <li class="person" data-reveal>
-          <div class="ph ph--person"><svg class="i i--32" aria-hidden="true"><use href="#i-image"/></svg><span>Foto ou vídeo do cliente</span></div>
-          <p class="person__name"><mark class="tbd">[Nome do cliente]</mark></p>
-          <p class="person__role">Serviço realizado</p>
-        </li>
-      </ul>
-    </section>
-
-    <!-- 9. Atendimento -->
-    <section class="care" id="atendimento" aria-labelledby="care-title">
-      <div class="container care__inner">
-        <div class="care__copy" data-reveal>
-          <h2 class="h2" id="care-title">Sem termos difíceis. <span class="accent">Com resposta clara.</span></h2>
-          <p class="lead">Surgiu uma dúvida no meio do atendimento? É só chamar. Quem responde é quem está cuidando do seu equipamento.</p>
-          <a class="btn btn--primary" href="#contato" data-whatsapp><svg class="i i--20" aria-hidden="true"><use href="#i-chat"/></svg>Falar com a equipe</a>
-        </div>
+      <!-- Carrossel de logos de clientes. Para incluir um logo, salve a imagem em assets/img/clientes/
+           e troque um item vazio por: <li class="logos__item"><img src="assets/img/clientes/NOME.svg" alt="Nome do cliente" loading="lazy"></li>
+           Os itens vazios podem ser apagados à medida que os logos entram. O script duplica a lista para o giro contínuo. -->
+      <div class="logos" data-logos data-reveal>
+        <ul class="logos__track" aria-label="Logos de clientes">
+          <li class="logos__item logos__item--empty"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Logo do cliente</span></li>
+          <li class="logos__item logos__item--empty"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Logo do cliente</span></li>
+          <li class="logos__item logos__item--empty"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Logo do cliente</span></li>
+          <li class="logos__item logos__item--empty"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Logo do cliente</span></li>
+          <li class="logos__item logos__item--empty"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Logo do cliente</span></li>
+          <li class="logos__item logos__item--empty"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Logo do cliente</span></li>
+          <li class="logos__item logos__item--empty"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Logo do cliente</span></li>
+          <li class="logos__item logos__item--empty"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span>Logo do cliente</span></li>
+        </ul>
       </div>
-      <!-- Espaço reservado para a foto da equipe. Para usar uma imagem, troque este div por um <img class="care__media" ...>. -->
-      <div class="care__media care__media--empty" aria-hidden="true" data-reveal="right"></div>
-
     </section>
 
     <!-- 10. Dúvidas -->
     <section class="faq" id="duvidas" aria-labelledby="faq-title">
       <div class="container faq__inner">
         <div class="faq__head" data-reveal>
-          <h2 class="h2" id="faq-title"><span class="accent">Ficou alguma dúvida?</span> Comece por aqui.</h2>
+          <h2 class="h2" id="faq-title" data-words><span class="accent">Ficou alguma dúvida?</span> Comece por aqui.</h2>
           <p class="lead">As perguntas mais comuns de quem precisa de assistência técnica.</p>
         </div>
         <div class="faq__list">
@@ -336,11 +336,11 @@
           </details>
           <details class="item" name="faq" data-reveal data-reveal-delay="160">
             <summary><h3>E se eu não aprovar o orçamento?</h3><span class="item__icon" aria-hidden="true"></span></summary>
-            <p>O reparo não é realizado. Você pode retirar o equipamento na Zanco ou combinar a entrega na sua casa.</p>
+            <p>O reparo não é realizado e devolvemos o equipamento pelo nosso serviço de entrega, no endereço combinado.</p>
           </details>
           <details class="item" name="faq" data-reveal data-reveal-delay="240">
             <summary><h3>Preciso levar o equipamento até a Zanco?</h3><span class="item__icon" aria-hidden="true"></span></summary>
-            <p>Você escolhe. Pode trazer o equipamento até a Zanco ou contar com o nosso serviço de coleta e entrega. Esse serviço tem um custo, que varia conforme a sua localização.</p>
+            <p>Não. Por enquanto, o atendimento é feito por coleta e entrega: buscamos o equipamento no endereço combinado e devolvemos pronto para uso. Esse serviço tem um custo, que varia conforme a sua localização. A loja física da Zanco chega em breve.</p>
           </details>
           <details class="item" name="faq" data-reveal data-reveal-delay="320">
             <summary><h3>Preciso fazer backup antes?</h3><span class="item__icon" aria-hidden="true"></span></summary>
@@ -360,8 +360,8 @@
     <!-- 11. Fechamento -->
     <section class="closing" id="contato" aria-labelledby="closing-title">
       <div class="container closing__copy" data-reveal-stagger="100">
-        <h2 class="h2" id="closing-title" data-reveal>Fale com a Zanco <span class="accent">pelo canal que preferir.</span></h2>
-        <p class="lead" data-reveal>Toque em um dos ícones para falar com a gente ou veja no mapa onde estamos.</p>
+        <h2 class="h2" id="closing-title" data-reveal data-words>Fale com a Zanco <span class="accent">pelo canal que preferir.</span></h2>
+        <p class="lead" data-reveal>Toque em um dos ícones para falar com a gente. Buscamos e entregamos o seu equipamento.</p>
 
         <div class="contact" data-reveal>
           <div class="contact__side">
@@ -405,20 +405,39 @@
                   <tr data-day="3" data-open="09:00" data-close="18:00"><th scope="row">Quarta-feira</th><td>09:00 – 18:00</td></tr>
                   <tr data-day="4" data-open="09:00" data-close="18:00"><th scope="row">Quinta-feira</th><td>09:00 – 18:00</td></tr>
                   <tr data-day="5" data-open="09:00" data-close="18:00"><th scope="row">Sexta-feira</th><td>09:00 – 18:00</td></tr>
-                  <tr data-day="6" class="is-closed"><th scope="row">Sábado</th><td>Fechado</td></tr>
+                  <tr data-day="6" data-open="09:00" data-close="14:00"><th scope="row">Sábado</th><td>09:00 – 14:00</td></tr>
                   <tr data-day="0" class="is-closed"><th scope="row">Domingo</th><td>Fechado</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
 
+          <!-- Enquanto não há loja física: aviso de "em breve" e o atendimento por coleta e entrega.
+               Quando a loja abrir, este bloco pode voltar a ser o mapa com o endereço. -->
           <div class="contact__place">
-            <div class="contact__map">
-              <iframe
-                title="Mapa com a localização da Zanco em Jaguariúna"
-                src="https://maps.google.com/maps?q=R.%20Maria%20%C3%82ngela%2C%20160%20-%20Jardim%20Berlim%2C%20Jaguari%C3%BAna%20-%20SP%2C%2013820-000&amp;z=17&amp;output=embed"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <div class="soon">
+              <!-- Em telas largas, o logo 3D desce e pousa aqui (assets/js/logo3d.js); a imagem fica sem o 3D. -->
+              <div class="soon__logo" data-logo-land aria-hidden="true">
+                <img src="assets/img/logo-zanco-512.webp" width="512" height="512" alt="" loading="lazy" decoding="async">
+              </div>
+              <p class="soon__badge"><span class="soon__dot" aria-hidden="true"></span>Em breve</p>
+              <h3 class="soon__title">A loja física da Zanco <span class="accent">está chegando.</span></h3>
+              <p class="soon__text">Estamos preparando um espaço para receber você pessoalmente. Enquanto isso, a Zanco vai até você.</p>
+
+              <div class="soon__delivery">
+                <span class="soon__icon"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg></span>
+                <div>
+                  <p class="soon__delivery-title">No momento, atendemos com coleta e entrega</p>
+                  <p class="soon__delivery-text">Buscamos o equipamento no endereço combinado e devolvemos pronto para uso. O valor da coleta varia conforme a sua localização.</p>
+                </div>
+                <!-- Caminhão percorrendo a rota até o endereço (quando o card aparece na tela) -->
+                <div class="route" aria-hidden="true">
+                  <span class="route__line"><span class="route__done"></span></span>
+                  <span class="route__truck"><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg></span>
+                  <span class="route__pin"></span>
+                </div>
+              </div>
+              <a class="btn btn--primary soon__btn" href="#contato" data-whatsapp><svg class="i i--20" aria-hidden="true"><use href="#i-truck"/></svg>Agendar uma coleta</a>
             </div>
           </div>
         </div>
@@ -461,7 +480,6 @@
           <nav class="col" aria-label="Navegação no rodapé">
             <p class="col__title">Navegação</p>
             <ul class="footer__list">
-              <li><a href="#como-funciona">Como funciona</a></li>
               <li><a href="#duvidas">Dúvidas</a></li>
               <li><a href="#contato">Contato</a></li>
             </ul>
@@ -471,7 +489,8 @@
             <p class="col__title">Horário de atendimento</p>
             <ul class="footer__hours">
               <li><span>Segunda a sexta</span><span class="footer__time">09:00 – 18:00</span></li>
-              <li><span>Sábado e domingo</span><span class="footer__time">Fechado</span></li>
+              <li><span>Sábado</span><span class="footer__time">09:00 – 14:00</span></li>
+              <li><span>Domingo</span><span class="footer__time">Fechado</span></li>
             </ul>
           </div>
           <nav class="col" aria-label="Contato no rodapé">
@@ -493,10 +512,12 @@
           <p>© 2026 Zanco. CNPJ <span class="tbd tbd--dark">[a definir]</span></p>
         </div>
         <p class="footer__legal">Soluções em tecnologia. <span class="tbd tbd--dark">[Termos de uso e política de privacidade a definir.]</span></p>
+        <p class="footer__credit">Modelo 3D do celular: <a href="https://sketchfab.com/3d-models/iphone-18-pro-max-00c7189b1cb84cc79dc4d919400f3f03" target="_blank" rel="noopener">“iPhone 18 Pro Max”, de Ranguel</a>, sob licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a>, com cores alteradas.</p>
       </div>
     </footer>
   </div>
 
-  <script src="assets/js/main.js?v=4"></script>
+  <script src="assets/js/main.js?v=8"></script>
+  <script type="module" src="assets/js/logo3d.js?v=9"></script>
 </body>
 </html>

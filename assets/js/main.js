@@ -176,120 +176,6 @@
     });
   }
 
-  /* Triagem: o cliente completa a frase "Meu [equipamento] [problema]."
-     Cada problema é escrito para continuar a frase, já em minúsculas. */
-  function initTriage() {
-    var tool = document.querySelector("[data-triage]");
-    if (!tool) return;
-
-    var water = "Desligue agora, não coloque para carregar e não tente ligar. Traga o quanto antes.";
-    var devices = {
-      notebook: {
-        label: "notebook",
-        problems: [
-          { label: "não liga", causes: ["Fonte ou carregador", "Bateria", "Placa-mãe"], tip: "Teste outra tomada e, se tiver, outro carregador compatível. Se nada mudar, ele precisa de diagnóstico." },
-          { label: "não carrega", causes: ["Conector de carga", "Carregador", "Bateria"], tip: "Teste outro carregador compatível e veja se a luz de carga acende. Não force o conector." },
-          { label: "está lento", causes: ["Armazenamento cheio ou gasto", "Pouca memória", "Vírus ou excesso de programas"], tip: "Faça uma cópia dos arquivos importantes enquanto ele ainda funciona bem." },
-          { label: "esquenta ou desliga sozinho", causes: ["Poeira na ventilação", "Pasta térmica ressecada", "Ventoinha com defeito"], tip: "Evite usar sobre cama ou almofada e faça pausas até a avaliação." },
-          { label: "está com a tela quebrada ou com defeito", causes: ["Tela danificada", "Cabo da tela", "Placa de vídeo"], tip: "Conecte um monitor externo. Se a imagem aparecer, aproveite para copiar seus arquivos." },
-          { label: "está com o teclado ou touchpad falhando", causes: ["Teclas desgastadas", "Resíduos ou líquido", "Cabo do teclado"], tip: "Conecte um teclado USB para testar. Se ele funcionar, o defeito está no teclado do notebook." },
-          { label: "molhou", causes: ["Oxidação", "Curto na placa", "Teclado danificado"], tip: water }
-        ]
-      },
-      computador: {
-        label: "computador",
-        problems: [
-          { label: "não liga", causes: ["Fonte de alimentação", "Placa-mãe", "Cabos ou botão"], tip: "Confira o cabo de força e a tomada. Se continuar sem sinal de vida, ele precisa de diagnóstico." },
-          { label: "liga, mas fica sem imagem", causes: ["Cabo ou monitor", "Memória", "Placa de vídeo"], tip: "Teste outro cabo de vídeo ou outro monitor para descartar a causa mais simples." },
-          { label: "está lento", causes: ["Armazenamento antigo", "Pouca memória", "Vírus ou excesso de programas"], tip: "Faça uma cópia dos arquivos importantes enquanto ele ainda funciona bem." },
-          { label: "esquenta ou faz barulho", causes: ["Poeira nas ventoinhas", "Ventoinha com defeito", "Pasta térmica ressecada"], tip: "Desligue e deixe esfriar. Evite usar o computador com as saídas de ar encostadas na parede." },
-          { label: "reinicia ou mostra tela de erro", causes: ["Memória", "Armazenamento", "Superaquecimento ou sistema"], tip: "Anote a mensagem de erro, se aparecer. Isso ajuda a encurtar o diagnóstico." },
-          { label: "está com o teclado ou mouse falhando", causes: ["Cabo ou receptor sem fio", "Pilhas ou bateria", "Porta USB"], tip: "Teste em outra porta USB e, se forem sem fio, troque as pilhas antes de trazer." },
-          { label: "está com vírus ou janelas estranhas", causes: ["Programa malicioso", "Extensões do navegador", "Sistema comprometido"], tip: "Evite acessar banco e digitar senhas nesse computador até a avaliação." }
-        ]
-      },
-      celular: {
-        label: "celular",
-        problems: [
-          { label: "está com a tela quebrada", causes: ["Vidro", "Display", "Sensor de toque"], tip: "Se a tela ainda responde, faça uma cópia dos seus dados antes de trazer." },
-          { label: "não carrega", causes: ["Conector sujo ou danificado", "Cabo ou carregador", "Bateria"], tip: "Teste outro cabo e outro carregador. Não force o conector nem use objetos para limpar." },
-          { label: "descarrega muito rápido", causes: ["Desgaste natural", "Aplicativos em segundo plano", "Atualização do sistema"], tip: "Veja nas configurações quais aplicativos mais consomem bateria e conte para a equipe." },
-          { label: "está com a câmera com defeito", causes: ["Lente riscada ou quebrada", "Módulo da câmera", "Sistema ou aplicativo"], tip: "Teste a câmera em outro aplicativo e limpe a lente com um pano macio." },
-          { label: "está travando ou sem espaço", causes: ["Armazenamento cheio", "Sistema desatualizado", "Aplicativos com problema"], tip: "Faça uma cópia dos dados e veja quanto espaço livre ainda resta." },
-          { label: "caiu na água", causes: ["Oxidação", "Curto na placa", "Bateria danificada"], tip: water }
-        ]
-      },
-      videogame: {
-        label: "video game",
-        problems: [
-          { label: "não liga", causes: ["Fonte de alimentação", "Cabo de força", "Placa"], tip: "Confira o cabo de força e a tomada. Se nada acontecer, ele precisa de diagnóstico." },
-          { label: "liga, mas fica sem imagem", causes: ["Porta HDMI danificada", "Cabo HDMI", "Chip de vídeo"], tip: "Teste outro cabo HDMI e outra entrada da TV antes de trazer." },
-          { label: "não lê disco", causes: ["Lente do leitor suja ou gasta", "Motor do leitor", "Disco riscado"], tip: "Teste outro disco. Se nenhum funcionar, não insista, para não forçar o leitor." },
-          { label: "esquenta ou desliga sozinho", causes: ["Poeira nas saídas de ar", "Pasta térmica ressecada", "Ventoinha com defeito"], tip: "Deixe o console em local arejado, longe de paredes e de estantes fechadas." },
-          { label: "está com o controle com defeito", causes: ["Analógico andando sozinho", "Botões gastos", "Bateria ou cabo do controle"], tip: "Teste o controle com cabo ou em outro console e anote quais botões falham." }
-        ]
-      }
-    };
-
-    var deviceSelect = tool.querySelector("[data-device]");
-    var problemSelect = tool.querySelector("[data-problem]");
-    var deviceText = tool.querySelector("[data-device-text]");
-    var problemText = tool.querySelector("[data-problem-text]");
-    var result = tool.querySelector("[data-result]");
-    var causes = tool.querySelector("[data-causes]");
-    var tip = tool.querySelector("[data-tip]");
-    var cta = tool.querySelector("[data-triage-cta]");
-
-    /* Reinicia uma animação de troca, só quando há movimento ativado. */
-    function swap(el) {
-      if (!hasMotion) return;
-      el.classList.remove("is-swap");
-      void el.offsetWidth;
-      el.classList.add("is-swap");
-    }
-
-    function fillProblems() {
-      problemSelect.innerHTML = "";
-      devices[deviceSelect.value].problems.forEach(function (problem, i) {
-        var option = document.createElement("option");
-        option.value = String(i);
-        option.textContent = problem.label;
-        problemSelect.append(option);
-      });
-    }
-
-    function render(animate) {
-      var device = devices[deviceSelect.value];
-      var problem = device.problems[Number(problemSelect.value) || 0];
-      deviceText.textContent = device.label;
-      problemText.textContent = problem.label;
-      causes.innerHTML = "";
-      problem.causes.forEach(function (cause) {
-        var li = document.createElement("li");
-        li.textContent = cause;
-        causes.append(li);
-      });
-      tip.textContent = problem.tip;
-      setWhatsapp(cta, "Olá, Zanco! Meu " + device.label + " " + problem.label + ". Podem me ajudar?");
-      if (animate) swap(result);
-    }
-
-    deviceSelect.addEventListener("change", function () {
-      fillProblems();
-      swap(deviceText);
-      swap(problemText);
-      render(true);
-    });
-    problemSelect.addEventListener("change", function () {
-      swap(problemText);
-      render(true);
-    });
-
-    /* Ao voltar pelo histórico, o navegador pode manter o equipamento escolhido. */
-    fillProblems();
-    render(false);
-  }
-
   /* Tabela de horários: destaca o dia de hoje e diz se a loja está aberta agora.
      Usa o horário de Brasília, para o resultado não mudar com o fuso de quem visita. */
   function initHours() {
@@ -334,37 +220,205 @@
     setInterval(update, 60000);
   }
 
-  /* Tema claro/escuro. O claro é sempre o padrão; a escolha do visitante fica salva no navegador.
-     O <head> já aplica o tema salvo antes da primeira pintura; aqui só tratamos o clique. */
-  function initTheme() {
-    var button = document.querySelector("[data-theme-toggle]");
-    if (!button) return;
-    var meta = document.querySelector('meta[name="theme-color"]');
+  var clamp01 = function (x) { return Math.min(1, Math.max(0, x)); };
+  var smooth = function (x) { x = clamp01(x); return x * x * (3 - 2 * x); };
 
-    function apply(dark) {
-      if (dark) root.dataset.theme = "dark";
-      else delete root.dataset.theme;
-      var label = dark ? "Voltar ao tema claro" : "Ativar tema escuro";
-      button.setAttribute("aria-pressed", String(dark));
-      button.setAttribute("aria-label", label);
-      button.title = label;
-      if (meta) meta.content = dark ? "#0E1110" : "#F5F5F5";
+  /* Carrossel de logos: repete os itens até cobrirem a tela e duplica o conjunto,
+     para a faixa deslizar sem emenda (anda metade da faixa e recomeça).
+     A velocidade acompanha a rolagem: rolar a página acelera a faixa (para trás, se for para cima),
+     e ela volta aos poucos ao ritmo normal. Com o mouse em cima, para. Só anda enquanto está na tela. */
+  function initLogos() {
+    var box = document.querySelector("[data-logos]");
+    if (!box) return;
+    var track = box.querySelector(".logos__track");
+    var items = Array.prototype.slice.call(track.children);
+    if (!items.length) return;
+
+    function cloneSet() {
+      items.forEach(function (item) {
+        var copy = item.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true"); // leitores de tela leem só a lista original
+        track.appendChild(copy);
+      });
     }
 
-    apply(root.dataset.theme === "dark");
-    button.addEventListener("click", function () {
-      var dark = root.dataset.theme !== "dark";
-      apply(dark);
-      try { localStorage.setItem("zanco-theme", dark ? "dark" : "light"); } catch (e) {}
+    box.classList.add("is-running"); // antes de medir: tira o recuo lateral da faixa parada
+    var setWidth = track.scrollWidth;
+    var repeats = Math.max(0, Math.ceil(window.innerWidth / setWidth) - 1);
+    for (var i = 0; i < repeats; i++) cloneSet();
+    var full = Array.prototype.slice.call(track.children);
+    full.forEach(function (item) {
+      var copy = item.cloneNode(true);
+      copy.setAttribute("aria-hidden", "true");
+      track.appendChild(copy);
+    });
+
+    var BASE = 40; // px por segundo, parado
+    var half = track.scrollWidth / 2;
+    var x = 0, boost = 0, hold = 1, holdTarget = 1;
+    var lastY = window.scrollY, lastT = 0, visible = false, frame = 0;
+
+    addEventListener("resize", function () { half = track.scrollWidth / 2; });
+    box.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") holdTarget = 0; });
+    box.addEventListener("pointerleave", function () { holdTarget = 1; });
+
+    function tick(t) {
+      if (!visible) { frame = 0; return; }
+      var dt = lastT ? Math.min(64, t - lastT) / 1000 : 0;
+      lastT = t;
+      var dy = window.scrollY - lastY;
+      lastY = window.scrollY;
+      if (dt) {
+        /* Velocidade da rolagem em px/s, limitada; a faixa ganha até cerca de 20 vezes o ritmo normal. */
+        var target = Math.max(-700, Math.min(800, (dy / dt) * 0.6));
+        boost += (target - boost) * (Math.abs(target) > Math.abs(boost) ? 0.25 : 0.05);
+        hold += (holdTarget - hold) * 0.12;
+        x -= (BASE + boost) * hold * dt;
+        if (x <= -half) x += half;
+        if (x > 0) x -= half;
+        track.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
+      }
+      frame = requestAnimationFrame(tick);
+    }
+
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible && !frame) {
+        lastT = 0;
+        lastY = window.scrollY;
+        frame = requestAnimationFrame(tick);
+      }
+    }).observe(box);
+  }
+
+  /* Títulos com data-words: cada palavra vira um <span class="wd"> com --i (a ordem),
+     mantendo o destaque (.accent) em volta das suas palavras. O CSS faz as palavras surgirem uma a uma. */
+  function initWords() {
+    document.querySelectorAll("[data-words]").forEach(function (el) {
+      var n = 0;
+      (function split(node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+          if (child.nodeType === 1) return split(child);
+          if (child.nodeType !== 3) return;
+          var frag = document.createDocumentFragment();
+          child.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) return frag.appendChild(document.createTextNode(part));
+            var w = document.createElement("span");
+            w.className = "wd";
+            w.style.setProperty("--i", n++);
+            w.textContent = part;
+            frag.appendChild(w);
+          });
+          node.replaceChild(frag, child);
+        });
+      })(el);
+      el.classList.add("is-split");
     });
   }
 
-  initTheme();
+  /* Feedback em telas largas: a seção gruda na tela e o andamento da rolagem (0 a 1) vira, em ordem,
+     "digitando", chegada do primeiro print, "digitando", chegada do segundo e a abertura em leque. */
+  function initFeedback() {
+    var sec = document.querySelector("[data-feedback]");
+    if (!sec) return;
+    var prints = sec.querySelectorAll(".feedback__print");
+    var box = sec.querySelector(".feedback__prints");
+    if (prints.length < 2 || !box) return;
+    var wide = matchMedia("(min-width: 900px)");
+    var queued = false;
+
+    function request() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    }
+    function set(el, name, v) { el.style.setProperty(name, v.toFixed(3)); }
+    /* Sobe de 0 a 1 entre a e a + 0,04 e desce de novo entre b e b + 0,04. */
+    function pulse(p, a, b) { return clamp01((p - a) / 0.04) * (1 - clamp01((p - b) / 0.04)); }
+
+    function update() {
+      queued = false;
+      if (!root.classList.contains("has-feedseq")) return;
+      var r = sec.getBoundingClientRect();
+      var H = window.innerHeight;
+      if (r.bottom < -H || r.top > 2 * H) return;
+      /* Começa com o topo da seção a 55% da tela e termina quando ela para de grudar. */
+      var start = H * 0.55, end = -(r.height - H);
+      var p = clamp01((start - r.top) / (start - end));
+      set(box, "--typing", Math.max(pulse(p, 0.06, 0.2), pulse(p, 0.36, 0.48)));
+      set(prints[0], "--in", smooth((p - 0.2) / 0.14));
+      set(prints[1], "--in", smooth((p - 0.48) / 0.14));
+      var fan = smooth((p - 0.66) / 0.2);
+      set(prints[0], "--fan", fan);
+      set(prints[1], "--fan", fan);
+    }
+
+    wide.addEventListener("change", function () {
+      root.classList.toggle("has-feedseq", wide.matches);
+      request();
+    });
+    addEventListener("scroll", request, { passive: true });
+    addEventListener("resize", request, { passive: true });
+    update();
+  }
+
+  /* Dúvidas: abrir e fechar com a altura animada. Uma pergunta aberta por vez (o script faz o papel
+     do atributo name, que fecharia a anterior de uma vez, sem animação). */
+  function initFaq() {
+    var items = Array.prototype.slice.call(document.querySelectorAll(".faq details.item"));
+    if (!items.length) return;
+    var EASE = "cubic-bezier(.2, .8, .2, 1)";
+
+    function animate(d, from, to, done) {
+      if (d._anim) d._anim.cancel();
+      d.classList.add("is-anim");
+      var anim = d.animate([{ height: from + "px" }, { height: to + "px" }], { duration: 380, easing: EASE });
+      d._anim = anim;
+      anim.onfinish = function () {
+        d._anim = null;
+        d.classList.remove("is-anim");
+        if (done) done();
+      };
+    }
+    function open(d) {
+      var from = d.offsetHeight;
+      d.open = true;
+      animate(d, from, d.offsetHeight);
+      var text = d.querySelector("p");
+      if (text) text.animate([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: 60, easing: EASE, fill: "backwards" });
+    }
+    function close(d) {
+      var from = d.offsetHeight;
+      d.open = false;
+      var to = d.offsetHeight;
+      d.open = true; // continua aberto durante a animação e fecha no fim
+      d.dataset.closing = "";
+      animate(d, from, to, function () { d.open = false; delete d.dataset.closing; });
+    }
+
+    items.forEach(function (d) {
+      d.removeAttribute("name");
+      d.querySelector("summary").addEventListener("click", function (e) {
+        e.preventDefault();
+        if (d.open && d.dataset.closing === undefined) return close(d);
+        items.forEach(function (other) {
+          if (other !== d && other.open && other.dataset.closing === undefined) close(other);
+        });
+        if (d.dataset.closing !== undefined) { delete d.dataset.closing; open(d); return; }
+        open(d);
+      });
+    });
+  }
+
   initNav();
-  initTriage();
   initHours();
   if (hasMotion) {
+    initWords();
     initReveal();
     initParallax();
+    initLogos();
+    initFeedback();
+    initFaq();
   }
 })();
