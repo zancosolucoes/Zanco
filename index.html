@@ -12,8 +12,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=37">
+  <link rel="stylesheet" href="assets/css/styles.css?v=43">
   <script>
+    // Tema: escuro por padrão. Só fica claro se o visitante escolheu isso antes (salvo no navegador).
+    try {
+      if (localStorage.getItem("zanco-theme") === "light") {
+        document.documentElement.dataset.theme = "light";
+        document.querySelector('meta[name="theme-color"]').content = "#F5F5F5";
+      }
+    } catch (e) {}
     // Liga as animações antes da primeira pintura. Sem o script principal em 3 s, mostra tudo parado.
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       var root = document.documentElement;
@@ -47,7 +54,9 @@
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.500 4.500 5.500v6c0 4.700 3 8.300 7.500 10 4.500-1.700 7.500-5.300 7.500-10v-6z"/><path d="m8.800 12 2.300 2.300 4.200-4.500"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m3.500 17.500 5-5 3.500 3.500 3-3 6 5.500"/></symbol>
     <symbol id="i-truck" viewBox="0 0 24 24"><path d="M14 17.5V6.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1M14 8.5h3.6a1 1 0 0 1 .8.4l2.9 3.8a1 1 0 0 1 .2.6v3.2a1 1 0 0 1-1 1h-1M9 17.5h6"/><circle cx="7" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l3.500 2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-clock"viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l3.500 2"/></symbol>
     <!-- Menu Serviços: equipamentos e tipos de serviço -->
     <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20"/></symbol>
     <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></symbol>
@@ -120,6 +129,11 @@
       </ul>
 
       <div class="nav__right">
+        <!-- Botão de tema: sol (ativar o claro) e lua (voltar ao escuro) -->
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Ativar tema claro" title="Ativar tema claro">
+          <svg class="i i--20 theme-toggle__sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="i i--20 theme-toggle__moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
         <a class="nav__wa" href="#contato" data-whatsapp aria-label="Falar no WhatsApp">
           <svg aria-hidden="true"><use href="#i-whatsapp"/></svg>
         </a>
@@ -185,43 +199,67 @@
     <section class="scrolly" aria-labelledby="phone-title">
       <div class="scrolly__stage">
         <div class="scrolly__phone" data-phone-slot>
+          <!-- Barra de status em HTML, nítida em qualquer tamanho. Aparece quando a tela acende, por cima
+               da versão desenhada na textura do modelo (que fica para o giro). -->
+          <div class="phone-status" aria-hidden="true">
+            <span class="phone-status__time">9:41<svg viewBox="0 0 12 12"><path d="M11 1 1.5 5.3l4.2.9.9 4.3z"/></svg></span>
+            <span class="phone-status__island"><span class="phone-status__dot"></span><span class="phone-status__lens"></span></span>
+            <span class="phone-status__icons">
+              <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>
+              <svg viewBox="0 0 16 12"><path d="M8 11.3 5.6 8.6a3.4 3.4 0 0 1 4.8 0zM3.5 6.5a6.4 6.4 0 0 1 9 0l-1.4 1.5a4.4 4.4 0 0 0-6.2 0zM1.3 4.2a9.6 9.6 0 0 1 13.4 0l-1.4 1.5a7.6 7.6 0 0 0-10.6 0z"/></svg>
+              <svg viewBox="0 0 27 13"><rect x=".7" y=".7" width="22.6" height="11.6" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.5" y="2.5" width="19" height="8" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" opacity=".45"/></svg>
+            </span>
+          </div>
           <div class="phone-ui" data-phone-ui>
             <h2 class="phone-ui__title" id="phone-title">
               <span class="phone-ui__step accent">Primeiro a explicação.</span>
               <span class="phone-ui__step">Depois o reparo.</span>
             </h2>
-            <p class="phone-ui__lead phone-ui__step">Quatro compromissos que valem em todo atendimento, do primeiro contato à entrega.</p>
+            <p class="phone-ui__lead phone-ui__step">Quatro compromissos que você recebe em todo atendimento, do primeiro contato até a entrega.</p>
             <ul class="phone-ui__list">
-              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="phone-ui__text">Defeito encontrado e explicado</span></li>
-              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="phone-ui__text">Orçamento aprovado por você</span></li>
-              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="phone-ui__text">Aviso a cada etapa do serviço</span></li>
-              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="phone-ui__text">A garantia do reparo segue a garantia que o fornecedor oferece para as peças utilizadas</span></li>
+              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span class="phone-ui__text">Defeito explicado</span></li>
+              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="phone-ui__text">Orçamento aprovado</span></li>
+              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span><span class="phone-ui__text">Aviso a cada etapa</span></li>
+              <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="phone-ui__text">Garantia das peças</span></li>
             </ul>
           </div>
           <!-- Depois dos compromissos, a tela vira uma conversa: as mensagens dos clientes chegam uma a uma
                (as mesmas dos prints da seção seguinte, que têm o texto completo no alt) e, no fim, saem voando até ela. -->
           <div class="phone-chat" data-phone-chat aria-hidden="true">
-            <!-- Visual de app de mensagens: cabeçalho com voltar e contato, fundo com desenhos,
-                 balões com "rabinho", horário e confirmação de leitura, e a barra de digitar. -->
+            <!-- Visual do WhatsApp no tema escuro: cabeçalho com voltar, foto, nome e ícones de chamada,
+                 papel de parede com desenhos, balões agrupados por quem enviou (o rabinho só no primeiro
+                 de cada grupo), horário e vistos dentro do balão, e a barra de digitar com o botão do microfone. -->
             <div class="phone-chat__head">
-              <svg class="phone-chat__back" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>
-              <span class="phone-chat__count">2</span>
-              <span class="phone-chat__avatar"><img src="assets/img/logo-zanco-512.webp" width="512" height="512" alt="" loading="lazy" decoding="async"></span>
-              <span><span class="phone-chat__name">Clientes da Zanco</span><span class="phone-chat__status">online</span></span>
+              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg>
+              <!-- Foto de perfil ilustrada (não é uma pessoa real). Para usar a foto de um cliente que autorize,
+                   troque o <svg> por <img src="assets/img/NOME.jpg" alt="">. -->
+              <span class="phone-chat__avatar"><svg viewBox="0 0 40 40" aria-hidden="true">
+                <defs><linearGradient id="avatar-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CC3E0"/><stop offset="1" stop-color="#3F7699"/></linearGradient></defs>
+                <rect width="40" height="40" fill="url(#avatar-bg)"/>
+                <path d="M6 40c1.2-7.5 6.5-11 14-11s12.8 3.5 14 11z" fill="#EDE6DA"/>
+                <path d="M16.8 25.5h6.4v4.2a3.2 3.2 0 0 1-6.4 0z" fill="#B97B55"/>
+                <ellipse cx="20" cy="18.6" rx="6.4" ry="7.5" fill="#D49A72"/>
+                <path d="M13.4 18.2c-.9-6.6 2.8-10.2 7.1-10.2 4.7 0 7.9 3.2 6.8 9.9-.9-3.1-2.7-4.8-5.5-5.1-2.9 1.4-5.9 2-8.4 5.4z" fill="#2B1D16"/>
+              </svg></span>
+              <span class="phone-chat__name">Cliente</span>
+              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13.5" height="12" rx="2"/><path d="M16 10.5 21.5 7v10L16 13.5"/></svg>
+              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.8 6.8l1.4-2.2 4.3 1.7V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg>
+              <svg class="phone-chat__icon phone-chat__icon--dots" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
             </div>
             <div class="phone-chat__body">
-              <p class="phone-chat__day">Hoje</p>
-              <p class="bubble bubble--out">Fico feliz e mais tranquilo kkkk<span class="bubble__meta">14:12<svg class="bubble__ticks" viewBox="0 0 18 11" aria-hidden="true"><path d="M1 6l3.5 3.5L11 2M7 9.5 8 10.5 15.5 2"/></svg></span><span class="bubble__tail"></span></p>
-              <p class="bubble">Cara meu pc ta ate feliz<span class="bubble__meta">14:13</span><span class="bubble__tail"></span></p>
-              <p class="bubble">Dá pra ver que ele tá mais liso<span class="bubble__meta">14:13</span><span class="bubble__tail"></span></p>
-              <p class="bubble">Ficou muito bom, vcs merecem<span class="bubble__meta">14:13</span><span class="bubble__tail"></span></p>
-              <p class="bubble">Eu realmente fiquei impressionado<span class="bubble__meta">14:15</span><span class="bubble__tail"></span></p>
+              <p class="bubble bubble--first">Cara meu pc ta ate feliz<span class="bubble__meta">14:13</span><span class="bubble__tail"></span></p>
+              <p class="bubble">Dá pra ver que ele tá mais liso<span class="bubble__meta">14:13</span></p>
+              <p class="bubble">Ficou muito bom, vcs merecem<span class="bubble__meta">14:13</span></p>
+              <p class="bubble">Eu realmente fiquei impressionado<span class="bubble__meta">14:15</span></p>
             </div>
             <div class="phone-chat__bar">
-              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              <span class="phone-chat__field">Mensagem</span>
-              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
-              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+              <span class="phone-chat__field">
+                <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".9"/><circle cx="15" cy="10" r=".9"/></svg>
+                <span class="phone-chat__placeholder">Mensagem</span>
+                <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 7.5v8.5a4.5 4.5 0 0 1-9 0V6a3 3 0 0 1 6 0v9.5a1.5 1.5 0 0 1-3 0V8"/></svg>
+                <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
+              </span>
+              <span class="phone-chat__mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span>
             </div>
           </div>
         </div>
@@ -517,7 +555,7 @@
     </footer>
   </div>
 
-  <script src="assets/js/main.js?v=8"></script>
+  <script src="assets/js/main.js?v=9"></script>
   <script type="module" src="assets/js/logo3d.js?v=9"></script>
 </body>
 </html>

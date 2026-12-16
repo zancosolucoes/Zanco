@@ -411,6 +411,35 @@
     });
   }
 
+  /* Tema escuro/claro. O escuro é o padrão; a escolha do visitante fica salva no navegador.
+     O <head> já aplica o tema salvo antes da primeira pintura; aqui só tratamos o clique. */
+  function initTheme() {
+    var button = document.querySelector("[data-theme-toggle]");
+    if (!button) return;
+    var meta = document.querySelector('meta[name="theme-color"]');
+
+    function apply(light) {
+      if (light) root.dataset.theme = "light";
+      else delete root.dataset.theme;
+      var label = light ? "Voltar ao tema escuro" : "Ativar tema claro";
+      button.setAttribute("aria-pressed", String(light));
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      if (meta) meta.content = light ? "#F5F5F5" : "#000000";
+    }
+
+    apply(root.dataset.theme === "light");
+    button.addEventListener("click", function () {
+      var light = root.dataset.theme !== "light";
+      /* Troca suave das cores, só durante a mudança (não atrapalha as outras animações). */
+      root.classList.add("theme-switching");
+      apply(light);
+      setTimeout(function () { root.classList.remove("theme-switching"); }, 450);
+      try { localStorage.setItem("zanco-theme", light ? "light" : "dark"); } catch (e) {}
+    });
+  }
+
+  initTheme();
   initNav();
   initHours();
   if (hasMotion) {
