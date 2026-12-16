@@ -12,13 +12,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=43">
+  <link rel="stylesheet" href="assets/css/styles.css?v=58">
   <script>
     // Tema: escuro por padrão. Só fica claro se o visitante escolheu isso antes (salvo no navegador).
     try {
       if (localStorage.getItem("zanco-theme") === "light") {
         document.documentElement.dataset.theme = "light";
-        document.querySelector('meta[name="theme-color"]').content = "#F5F5F5";
+        document.querySelector('meta[name="theme-color"]').content = "#FFFFFF";
       }
     } catch (e) {}
     // Liga as animações antes da primeira pintura. Sem o script principal em 3 s, mostra tudo parado.
@@ -180,15 +180,18 @@
       <div class="container hero__inner">
         <div class="hero__top">
           <div class="hero__copy">
-            <p class="eyebrow rise">Zanco • Assistência Técnica &amp; Soluções em Tecnologia</p>
-            <h1 class="hero__title rise" id="hero-title" style="--d:60ms">Seu equipamento de volta, <span class="accent">sem surpresa no orçamento.</span></h1>
-            <p class="hero__sub rise" style="--d:120ms">A Zanco encontra o defeito, explica o que precisa ser feito e só começa o reparo depois da sua aprovação.</p>
+            <h1 class="hero__title rise" id="hero-title">Seu equipamento de volta, <span class="accent">sem surpresa no orçamento.</span></h1>
+            <p class="hero__sub rise" style="--d:60ms">A Zanco encontra o defeito, explica o que precisa ser feito e só começa o reparo depois da sua aprovação.</p>
+            <a class="btn btn--primary hero__cta rise" href="#contato" data-whatsapp style="--d:120ms"><svg class="hero__cta-icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>Falar no WhatsApp</a>
           </div>
           <!-- Logo 3D (assets/js/logo3d.js). A imagem é o que aparece até o 3D carregar, ou se ele não puder rodar. -->
           <div class="hero__logo rise" data-logo3d aria-hidden="true" style="--d:180ms">
             <img class="hero__logo-img" src="assets/img/logo-zanco-512.webp" width="512" height="512" alt="">
           </div>
         </div>
+        <!-- A frase é escrita por uma linha fina que atravessa a tela (initWrite em main.js, que troca o texto pelo
+             desenho). Para mudar o texto, veja se todas as letras existem em GLYPHS, no mesmo arquivo. -->
+        <p class="hero__write" data-write>Zanco • Assistência Técnica &amp; Soluções em Tecnologia</p>
       </div>
     </section>
 
@@ -202,13 +205,17 @@
           <!-- Barra de status em HTML, nítida em qualquer tamanho. Aparece quando a tela acende, por cima
                da versão desenhada na textura do modelo (que fica para o giro). -->
           <div class="phone-status" aria-hidden="true">
-            <span class="phone-status__time">9:41<svg viewBox="0 0 12 12"><path d="M11 1 1.5 5.3l4.2.9.9 4.3z"/></svg></span>
-            <span class="phone-status__island"><span class="phone-status__dot"></span><span class="phone-status__lens"></span></span>
-            <span class="phone-status__icons">
-              <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>
-              <svg viewBox="0 0 16 12"><path d="M8 11.3 5.6 8.6a3.4 3.4 0 0 1 4.8 0zM3.5 6.5a6.4 6.4 0 0 1 9 0l-1.4 1.5a4.4 4.4 0 0 0-6.2 0zM1.3 4.2a9.6 9.6 0 0 1 13.4 0l-1.4 1.5a7.6 7.6 0 0 0-10.6 0z"/></svg>
-              <svg viewBox="0 0 27 13"><rect x=".7" y=".7" width="22.6" height="11.6" rx="3.4" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.5" y="2.5" width="19" height="8" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" opacity=".45"/></svg>
-            </span>
+            <!-- Mesmas medidas de drawScreen() em logo3d.js (tela com 1024 de largura). Ao mudar aqui, mude lá. -->
+            <svg viewBox="0 0 1024 148" fill="currentColor">
+              <rect x="406" y="30" width="212" height="88" rx="44" fill="#000" stroke="#2a2a2e" stroke-width="3"/>
+              <text x="130" y="93">9:41</text>
+              <path d="M271 56 238 72.500l15.500 2.800 3 15.700z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M724 79.500a2.500 2.500 0 0 1 2.500-2.500h4a2.500 2.500 0 0 1 2.500 2.500v7a2.500 2.500 0 0 1-2.500 2.500h-4a2.500 2.500 0 0 1-2.500-2.500z"/>
+              <rect x="737" y="70" width="9" height="19" rx="2.500"/><rect x="750" y="63" width="9" height="26" rx="2.500"/><rect x="763" y="56" width="9" height="33" rx="2.500"/>
+              <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M802.930 80.930a10 10 0 0 1 14.140 0M795.860 73.860a20 20 0 0 1 28.280 0M788.790 66.790a30 30 0 0 1 42.420 0"/></g>
+              <circle cx="810" cy="87" r="3.500"/>
+              <rect x="852" y="61" width="50" height="26" rx="8" fill="none" stroke="#8e8e93" stroke-width="3"/><rect x="856" y="65" width="42" height="18" rx="5"/><rect x="905" y="69" width="4" height="10" rx="2" fill="#8e8e93"/>
+            </svg>
           </div>
           <div class="phone-ui" data-phone-ui>
             <h2 class="phone-ui__title" id="phone-title">
@@ -223,43 +230,38 @@
               <li class="phone-ui__step"><span class="phone-ui__dot"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="phone-ui__text">Garantia das peças</span></li>
             </ul>
           </div>
-          <!-- Depois dos compromissos, a tela vira uma conversa: as mensagens dos clientes chegam uma a uma
-               (as mesmas dos prints da seção seguinte, que têm o texto completo no alt) e, no fim, saem voando até ela. -->
+          <!-- Depois dos compromissos, a tela vira uma conversa ilustrativa de atendimento: as mensagens entram
+               pelos lados do aparelho, uma a uma, e no fim saem voando até a seção de feedback.
+               Só a última frase é de um print real (feedback). -->
           <div class="phone-chat" data-phone-chat aria-hidden="true">
-            <!-- Visual do WhatsApp no tema escuro: cabeçalho com voltar, foto, nome e ícones de chamada,
-                 papel de parede com desenhos, balões agrupados por quem enviou (o rabinho só no primeiro
-                 de cada grupo), horário e vistos dentro do balão, e a barra de digitar com o botão do microfone. -->
+            <!-- Visual do WhatsApp para iOS. Cliente em cinza, à esquerda; Zanco (.bubble--out) em verde, à direita; áudios em .bubble--voice. -->
             <div class="phone-chat__head">
-              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg>
-              <!-- Foto de perfil ilustrada (não é uma pessoa real). Para usar a foto de um cliente que autorize,
-                   troque o <svg> por <img src="assets/img/NOME.jpg" alt="">. -->
-              <span class="phone-chat__avatar"><svg viewBox="0 0 40 40" aria-hidden="true">
-                <defs><linearGradient id="avatar-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CC3E0"/><stop offset="1" stop-color="#3F7699"/></linearGradient></defs>
-                <rect width="40" height="40" fill="url(#avatar-bg)"/>
-                <path d="M6 40c1.2-7.5 6.5-11 14-11s12.8 3.5 14 11z" fill="#EDE6DA"/>
-                <path d="M16.8 25.5h6.4v4.2a3.2 3.2 0 0 1-6.4 0z" fill="#B97B55"/>
-                <ellipse cx="20" cy="18.6" rx="6.4" ry="7.5" fill="#D49A72"/>
-                <path d="M13.4 18.2c-.9-6.6 2.8-10.2 7.1-10.2 4.7 0 7.9 3.2 6.8 9.9-.9-3.1-2.7-4.8-5.5-5.1-2.9 1.4-5.9 2-8.4 5.4z" fill="#2B1D16"/>
-              </svg></span>
+              <span class="phone-chat__glass"><svg class="phone-chat__icon" viewBox="0 0 24 24"><path d="m14.500 5-7 7 7 7" stroke-width="2.2"/></svg></span>
+              <!-- Foto de perfil do contato. Para trocar, substitua o arquivo (quadrado, 192 x 192). -->
+              <span class="phone-chat__avatar"><img src="assets/img/contato-cliente.jpg" width="192" height="192" alt="" decoding="async"></span>
               <span class="phone-chat__name">Cliente</span>
-              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13.5" height="12" rx="2"/><path d="M16 10.5 21.5 7v10L16 13.5"/></svg>
-              <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.8 6.8l1.4-2.2 4.3 1.7V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg>
-              <svg class="phone-chat__icon phone-chat__icon--dots" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+              <span class="phone-chat__glass phone-chat__glass--pair">
+                <svg class="phone-chat__icon" viewBox="0 0 24 24"><rect x="1.500" y="6" width="15" height="12" rx="3"/><path d="m16.500 11 5.500-4v10l-5.500-4"/></svg>
+                <svg class="phone-chat__icon" viewBox="0 0 24 24"><path d="M5 3.500h3.500l1.700 4.300-2.200 1.400a11 11 0 0 0 6.800 6.800l1.400-2.200 4.300 1.700V19a2 2 0 0 1-2 2A16.500 16.500 0 0 1 3 5.500a2 2 0 0 1 2-2z"/></svg>
+              </span>
             </div>
             <div class="phone-chat__body">
-              <p class="bubble bubble--first">Cara meu pc ta ate feliz<span class="bubble__meta">14:13</span><span class="bubble__tail"></span></p>
-              <p class="bubble">Dá pra ver que ele tá mais liso<span class="bubble__meta">14:13</span></p>
-              <p class="bubble">Ficou muito bom, vcs merecem<span class="bubble__meta">14:13</span></p>
-              <p class="bubble">Eu realmente fiquei impressionado<span class="bubble__meta">14:15</span></p>
+              <span class="phone-chat__day">Hoje</span>
+              <span class="phone-chat__lock"><svg viewBox="0 0 12 14"><path d="M2.500 6V4.500a3.500 3.500 0 0 1 7 0V6h.5a1 1 0 0 1 1 1v5.500a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm1.500 0h4V4.500a2 2 0 0 0-4 0z"/></svg>As mensagens são protegidas com criptografia de ponta a ponta.</span>
+              <p class="bubble">Oi! Meu PC tá muito lento, vocês resolvem?<span class="bubble__meta">14:02</span><span class="bubble__tail"></span></p>
+              <p class="bubble bubble--out">Claro! Buscamos aí e fazemos o diagnóstico.<span class="bubble__meta">14:03<svg class="bubble__ticks" viewBox="0 0 18 11"><path d="m1 6 3.4 3.5L11 1.5M8 8.4l1.2 1.1L16 1.5"/></svg></span><span class="bubble__tail"></span></p>
+              <div class="bubble bubble--voice"><svg class="bubble__play" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span class="bubble__wave"><svg viewBox="0 0 107 20"><path id="wave" d="M2 8.5v3M5 7.0v6M8 5.0v10M11 7.5v5M14 3.5v13M17 6.0v8M20 2.0v16M23 4.5v11M26 7.0v6M29 3.0v14M32 1.0v18M35 5.5v9M38 4.0v12M41 7.5v5M44 6.0v8M47 2.5v15M50 5.0v10M53 1.5v17M56 6.5v7M59 4.0v12M62 8.0v4M65 5.5v9M68 3.0v14M71 7.0v6M74 4.5v11M77 2.0v16M80 6.0v8M83 7.5v5M86 5.0v10M89 3.5v13M92 7.0v6M95 5.5v9M98 8.0v4M101 6.5v7M104 8.5v3"/></svg><svg class="bubble__played" viewBox="0 0 107 20"><use href="#wave"/></svg><span class="bubble__length">0:10</span></span><span class="bubble__meta">14:05</span><span class="bubble__tail"></span></div>
+              <div class="bubble bubble--out bubble--run bubble--voice"><svg class="bubble__play" viewBox="0 0 24 24"><path d="M6 3.5v17L20 12z"/></svg><span class="bubble__wave"><svg viewBox="0 0 107 20"><use href="#wave"/></svg><span class="bubble__length">0:22</span></span><span class="bubble__meta">14:08<svg class="bubble__ticks" viewBox="0 0 18 11"><path d="m1 6 3.4 3.5L11 1.5M8 8.4l1.2 1.1L16 1.5"/></svg></span><span class="bubble__tail"></span></div>
+              <p class="bubble bubble--out">Enviamos o orçamento. Só começamos com o seu ok.<span class="bubble__meta">16:40<svg class="bubble__ticks" viewBox="0 0 18 11"><path d="m1 6 3.4 3.5L11 1.5M8 8.4l1.2 1.1L16 1.5"/></svg></span><span class="bubble__tail"></span></p>
+              <p class="bubble">Aprovado, pode fazer!<span class="bubble__meta">16:42</span><span class="bubble__tail"></span></p>
+              <p class="bubble bubble--out">Tudo pronto! Já vamos levar o seu PC até você.<span class="bubble__meta">17:15<svg class="bubble__ticks" viewBox="0 0 18 11"><path d="m1 6 3.4 3.5L11 1.5M8 8.4l1.2 1.1L16 1.5"/></svg></span><span class="bubble__tail"></span></p>
+              <p class="bubble">Cara meu pc ta ate feliz<span class="bubble__meta">18:20</span><span class="bubble__tail"></span></p>
             </div>
             <div class="phone-chat__bar">
-              <span class="phone-chat__field">
-                <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".9"/><circle cx="15" cy="10" r=".9"/></svg>
-                <span class="phone-chat__placeholder">Mensagem</span>
-                <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 7.5v8.5a4.5 4.5 0 0 1-9 0V6a3 3 0 0 1 6 0v9.5a1.5 1.5 0 0 1-3 0V8"/></svg>
-                <svg class="phone-chat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
-              </span>
-              <span class="phone-chat__mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span>
+              <span class="phone-chat__glass phone-chat__plus"><svg class="phone-chat__icon" viewBox="0 0 24 24"><path d="M12 4.500v15M4.500 12h15"/></svg></span>
+              <span class="phone-chat__glass phone-chat__field"><span class="phone-chat__placeholder">Mensagem</span><svg class="phone-chat__icon" viewBox="0 0 24 24"><path d="M20 13V8a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h5zM13 20v-3a4 4 0 0 1 4-4h3"/></svg></span>
+              <span class="phone-chat__glass"><svg class="phone-chat__icon" viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 1 2-2h2.500L9 4.500h6L16.500 7H19a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.800"/></svg></span>
+              <span class="phone-chat__glass"><svg class="phone-chat__icon" viewBox="0 0 24 24"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500v3"/></svg></span>
             </div>
           </div>
         </div>
@@ -550,12 +552,11 @@
           <p>© 2026 Zanco. CNPJ <span class="tbd tbd--dark">[a definir]</span></p>
         </div>
         <p class="footer__legal">Soluções em tecnologia. <span class="tbd tbd--dark">[Termos de uso e política de privacidade a definir.]</span></p>
-        <p class="footer__credit">Modelo 3D do celular: <a href="https://sketchfab.com/3d-models/iphone-18-pro-max-00c7189b1cb84cc79dc4d919400f3f03" target="_blank" rel="noopener">“iPhone 18 Pro Max”, de Ranguel</a>, sob licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR" target="_blank" rel="noopener">CC BY 4.0</a>, com cores alteradas.</p>
       </div>
     </footer>
   </div>
 
-  <script src="assets/js/main.js?v=9"></script>
-  <script type="module" src="assets/js/logo3d.js?v=9"></script>
+  <script src="assets/js/main.js?v=12"></script>
+  <script type="module" src="assets/js/logo3d.js?v=15"></script>
 </body>
 </html>

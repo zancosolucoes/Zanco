@@ -425,7 +425,7 @@
       button.setAttribute("aria-pressed", String(light));
       button.setAttribute("aria-label", label);
       button.title = label;
-      if (meta) meta.content = light ? "#F5F5F5" : "#000000";
+      if (meta) meta.content = light ? "#FFFFFF" : "#000000";
     }
 
     apply(root.dataset.theme === "light");
@@ -439,9 +439,152 @@
     });
   }
 
+  /* Letras de traço único (o miolo da letra, sem contorno), para a frase do hero ser escrita por uma linha.
+     Cada uma: largura e caminho, só com comandos absolutos; linha de base em y = 0, para cima é negativo. */
+  var GLYPHS = {
+    Z: [48, "M0 0H48M0 0L46 -72H2"],
+    A: [54, "M0 0L27 -72L54 0M10 -26H44"],
+    T: [50, "M0 -72H50M25 -72V0"],
+    S: [45, "M43 -58C40 -67 33 -72 23 -72C10 -72 3 -65 3 -54C3 -42 13 -39 23 -37C35 -34 45 -31 45 -18C45 -6 36 0 23 0C11 0 3 -5 0 -15"],
+    a: [46, "M46 -25A23 25 0 1 0 0 -25A23 25 0 1 0 46 -25M46 -50V0"],
+    c: [41, "M40 -42A23 25 0 1 0 40 -8"],
+    "ç": [41, "M40 -42A23 25 0 1 0 40 -8M24 0C24 5 32 4 31 10C30 16 22 17 16 13"],
+    e: [46, "M0 -25H46A23 25 0 1 0 40 -8"],
+    "é": [46, "M0 -25H46A23 25 0 1 0 40 -8M19 -61L31 -72"],
+    "ê": [46, "M0 -25H46A23 25 0 1 0 40 -8M11 -61L23 -71L35 -61"],
+    g: [46, "M46 -25A23 25 0 1 0 0 -25A23 25 0 1 0 46 -25M46 -50V2A23 20 0 0 1 3 10"],
+    i: [0, "M0 -50V0M0 -68V-66"],
+    l: [0, "M0 -74V0"],
+    m: [66, "M0 -50V0M0 -31A16.5 19 0 0 1 33 -31V0M33 -31A16.5 19 0 0 1 66 -31V0"],
+    n: [40, "M0 -50V0M0 -28A20 22 0 0 1 40 -28V0"],
+    o: [46, "M46 -25A23 25 0 1 0 0 -25A23 25 0 1 0 46 -25"],
+    "õ": [46, "M46 -25A23 25 0 1 0 0 -25A23 25 0 1 0 46 -25M9 -62C15 -72 21 -68 24 -65C27 -62 33 -60 38 -69"],
+    s: [32, "M30 -41C27 -47 22 -50 16 -50C7 -50 2 -45 2 -38C2 -30 8 -28 16 -26C25 -24 31 -21 31 -13C31 -5 25 0 16 0C8 0 3 -3 0 -10"],
+    t: [26, "M10 -66V-12C10 -4 14 0 22 0H26M0 -50H25"],
+    u: [40, "M0 -50V-22A20 22 0 0 0 40 -22M40 -50V0"],
+    "&": [52, "M52 0L14 -46C8 -53 8 -72 24 -72C40 -72 40 -55 28 -47L16 -39C-6 -25 0 0 20 0C36 0 46 -12 48 -30"],
+    "•": [8, "M8 -25A4 4 0 1 0 0 -25A4 4 0 1 0 8 -25"],
+    " ": [16, ""]
+  };
+
+  /* Desloca um caminho (comandos absolutos M, L, H, V, C e A). */
+  function shiftPath(d, dx, dy) {
+    return d.replace(/([MLHVCA])([^MLHVCA]*)/g, function (all, cmd, args) {
+      var n = args.trim().split(/\s+/).map(Number);
+      n = n.map(function (v, i) {
+        if (cmd === "H") return v + dx;
+        if (cmd === "V") return v + dy;
+        if (cmd === "A") return i % 7 === 5 ? v + dx : i % 7 === 6 ? v + dy : v;
+        return i % 2 ? v + dy : v + dx;
+      });
+      return cmd + n.join(" ");
+    });
+  }
+
+  /* Frase do hero: a linha entra pela borda esquerda, escreve letra por letra e sai pela direita;
+     depois tudo se apaga por igual e recomeça. Em telas estreitas, a frase fica em duas linhas. */
+  function initWrite() {
+    var box = document.querySelector("[data-write]");
+    if (!box) return;
+    var NS = "http://www.w3.org/2000/svg";
+    var text = box.textContent.trim();
+    if (text.split("").some(function (ch) { return !GLYPHS[ch]; })) return; // letra sem desenho: fica o texto comum
+    var GAP = 14, LINE = 130, TOP = 80, BOTTOM = 24;
+    var DRAW = 8500, HOLD = 3500, FADE = 1400, REST = 900; // em ms
+    var total = DRAW + HOLD + FADE + REST;
+    var anims = [], seen = true, builtFor = 0;
+
+    function el(name, attrs, parent) {
+      var node = document.createElementNS(NS, name);
+      Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+      if (parent) parent.append(node);
+      return node;
+    }
+
+    function build() {
+      builtFor = root.clientWidth;
+      anims.forEach(function (a) { a.cancel(); });
+      anims = [];
+      var lines = matchMedia("(width >= 900px)").matches ? [text] : text.replace(" & ", "\n& ").split("\n");
+
+      var width = 0, endX = 0, d = "";
+      lines.forEach(function (line, row) {
+        var x = 0;
+        line.split("").forEach(function (ch) {
+          d += shiftPath(GLYPHS[ch][1], x, row * LINE);
+          x += GLYPHS[ch][0] + GAP;
+        });
+        endX = x - GAP;
+        width = Math.max(width, endX);
+      });
+
+      /* Pontas até as bordas da tela, na linha de base: entram na primeira letra e saem da última. */
+      var rect = box.getBoundingClientRect();
+      var unit = width / rect.width; // unidades do desenho por pixel
+      var lastY = (lines.length - 1) * LINE;
+      d = "M" + -rect.left * unit + " 0H0" + d + "M" + endX + " " + lastY + "H" + (root.clientWidth - rect.left) * unit;
+
+      var svg = el("svg", {
+        viewBox: "0 " + -TOP + " " + width + " " + (TOP + lastY + BOTTOM),
+        role: "img", "aria-label": text, "stroke-width": 1.8 * unit
+      });
+      var pieces = d.split(/(?=M)/).map(function (part) {
+        var path = el("path", { d: part }, svg);
+        return { el: path, length: path.getTotalLength() };
+      });
+      box.replaceChildren(svg);
+      if (!hasMotion || !svg.animate) return;
+
+      var length = pieces.reduce(function (sum, p) { return sum + p.length; }, 0);
+      var opts = { duration: total, iterations: Infinity, delay: 900, fill: "backwards" };
+      var done = 0;
+      pieces.forEach(function (p) {
+        var n = p.length + 2 * unit, start = done / length * DRAW / total;
+        done += p.length;
+        /* Escondido até a vez dele: com pontas redondas, um traço de comprimento zero ainda seria um ponto. */
+        p.el.style.strokeDasharray = n + " " + n;
+        anims.push(p.el.animate([
+          { strokeDashoffset: n, opacity: 0, offset: 0 }, { strokeDashoffset: n, opacity: 0, offset: start },
+          { strokeDashoffset: n, opacity: 1, offset: start },
+          { strokeDashoffset: 0, opacity: 1, offset: done / length * DRAW / total }, { strokeDashoffset: 0, opacity: 1, offset: 1 }
+        ], opts));
+      });
+
+      /* Ponta da linha: um ponto de luz que percorre o mesmo caminho e some ao sair da tela. */
+      var tip = el("g", { "class": "hero__write-tip" }, svg);
+      el("circle", { r: 7 * unit }, tip);
+      el("circle", { r: 2.2 * unit }, tip);
+      tip.style.offsetPath = 'path("' + d + '")';
+      anims.push(tip.animate([
+        { offsetDistance: "0%", opacity: 1, offset: 0 }, { offsetDistance: "100%", opacity: 1, offset: DRAW / total },
+        { offsetDistance: "100%", opacity: 0, offset: DRAW / total }, { offsetDistance: "100%", opacity: 0, offset: 1 }
+      ], opts));
+
+      anims.push(svg.animate([
+        { opacity: 1, offset: 0 }, { opacity: 1, offset: (DRAW + HOLD) / total, easing: "ease-in-out" },
+        { opacity: 0, offset: (DRAW + HOLD + FADE) / total }, { opacity: 0, offset: 1 }
+      ], opts));
+      if (!seen) anims.forEach(function (a) { a.pause(); });
+    }
+
+    build();
+    var timer = 0;
+    addEventListener("resize", function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (root.clientWidth !== builtFor) build(); }, 200);
+    });
+
+    /* Fora da tela, tudo pausado. */
+    new IntersectionObserver(function (entries) {
+      seen = entries[entries.length - 1].isIntersecting;
+      anims.forEach(function (a) { if (seen) a.play(); else a.pause(); });
+    }).observe(box);
+  }
+
   initTheme();
   initNav();
   initHours();
+  initWrite();
   if (hasMotion) {
     initWords();
     initReveal();
